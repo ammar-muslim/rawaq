@@ -1,0 +1,24 @@
+name: fix-names
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: rename uploaded files
+        run: |
+          shopt -s nullglob
+          for f in [0-9]*-*; do
+            new="${f#*-}"
+            if [ "$f" != "$new" ]; then git mv "$f" "$new"; fi
+          done
+          touch .nojekyll
+          git rm -r --ignore-unmatch .github/workflows/.github || true
+          git config user.name "ammar-muslim"
+          git config user.email "ammar-muslim@users.noreply.github.com"
+          git add -A
+          git commit -m "Rename uploaded files and add .nojekyll" || echo "nothing to commit"
+          git push
